@@ -1,0 +1,48 @@
+export class Modal {
+  constructor(modalId, buttonId, shouldCloseOnOverlay) {
+    this.modal = document.getElementById(modalId);
+    this.overlay = document.getElementById('overlay');
+    this.shouldCloseOnOverlay = shouldCloseOnOverlay;
+    this.closeButton = this.modal.querySelector('#modal-close-button')
+    this.closeHundler = () => { this.close(); };
+    this.#initOpen(buttonId);
+    this.#initClose(shouldCloseOnOverlay);
+  }
+
+  open() {
+    this.modal.classList.add('modal-showed');
+    this.overlay.classList.add('overlay-showed');
+    this.#initClose();
+  }
+
+  close() {
+    this.modal.classList.remove('modal-showed');
+    this.overlay.classList.remove('overlay-showed');
+    this.removeEventListeners();
+  }
+
+  removeEventListeners() {
+    this.overlay.removeEventListener('click', this.closeHundler);
+    this.closeButton.removeEventListener('click', this.closeHundler)
+  }
+
+  isOpen() {
+    return this.modal.classList.contains('modal-showed');
+  }
+
+  #initOpen(buttonId) {
+    const button = document.getElementById(buttonId);
+    button.addEventListener('click', () => {
+      this.open();
+    })
+  }
+
+  #initClose() {
+    this.closeButton.addEventListener('click', this.closeHundler);
+
+    if (this.shouldCloseOnOverlay) {
+      this.overlay.addEventListener('click', this.closeHundler);
+    }
+  }
+}
+
